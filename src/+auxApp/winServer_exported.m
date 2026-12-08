@@ -270,18 +270,18 @@ classdef winServer_exported < matlab.apps.AppBase
             app.HeaderIcon.Layout.Row = [4 5];
             app.HeaderIcon.Layout.Column = 2;
             app.HeaderIcon.VerticalAlignment = 'top';
-            app.HeaderIcon.ImageSource = 'cloud-upload - blue.svg';
+            app.HeaderIcon.ImageSource = 'cloud-upload-blue.svg';
 
             % Create HeaderTitle
             app.HeaderTitle = uilabel(app.GridLayout);
             app.HeaderTitle.VerticalAlignment = 'top';
             app.HeaderTitle.WordWrap = 'on';
             app.HeaderTitle.FontSize = 15;
-            app.HeaderTitle.FontColor = [0 0.4471 0.7412];
+            app.HeaderTitle.FontColor = [0 0.1294 0.2392];
             app.HeaderTitle.Layout.Row = [4 6];
             app.HeaderTitle.Layout.Column = [4 7];
             app.HeaderTitle.Interpreter = 'html';
-            app.HeaderTitle.Text = {'<b>Servidor de comunicação (TCP)</b>'; '<font style="color: gray; font-size: 11px;">Controle o estado do servidor que atende requisições de clientes externos (Zabbix, por exemplo), compartilhando informações acerca do computador, estação e tarefas de monitoração, e acompanhe o registro de comunicação</font>'};
+            app.HeaderTitle.Text = {'<b>Servidor de comunicação (TCP)</b>'; '<font style="font-size: 11px;">Controle o estado do servidor que atende requisições de clientes externos (Zabbix, por exemplo), compartilhando informações acerca do computador, estação e tarefas de monitoração, e acompanhe o registro de comunicação</font>'};
 
             % Create ServerInfoLabel
             app.ServerInfoLabel = uilabel(app.GridLayout);

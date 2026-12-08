@@ -2382,11 +2382,11 @@ classdef winAddTask_exported < matlab.apps.AppBase
             app.HeaderTitle.VerticalAlignment = 'top';
             app.HeaderTitle.WordWrap = 'on';
             app.HeaderTitle.FontSize = 15;
-            app.HeaderTitle.FontColor = [0 0.4471 0.7412];
+            app.HeaderTitle.FontColor = [0 0.1294 0.2392];
             app.HeaderTitle.Layout.Row = [4 6];
             app.HeaderTitle.Layout.Column = 4;
             app.HeaderTitle.Interpreter = 'html';
-            app.HeaderTitle.Text = {'<b>Inclui nova tarefa de monitoração</b>'; '<font style="color: gray; font-size: 11px;">Escolha a tarefa e os instrumentos que serão empregados (receptor, GPS, comutador de antena etc)</font>'};
+            app.HeaderTitle.Text = {'<b>Inclui nova tarefa de monitoração</b>'; '<font style="font-size: 11px;">Escolha a tarefa e os instrumentos que serão empregados (receptor, GPS, comutador de antena etc)</font>'};
 
             % Create SubTabGroup
             app.SubTabGroup = uitabgroup(app.GridLayout);
@@ -3036,11 +3036,11 @@ classdef winAddTask_exported < matlab.apps.AppBase
             % Create BandTreeTitle
             app.BandTreeTitle = uilabel(app.BandTreeGrid);
             app.BandTreeTitle.VerticalAlignment = 'top';
-            app.BandTreeTitle.FontColor = [0 0.4471 0.7412];
+            app.BandTreeTitle.FontColor = [0 0.1294 0.2392];
             app.BandTreeTitle.Layout.Row = 1;
             app.BandTreeTitle.Layout.Column = 1;
             app.BandTreeTitle.Interpreter = 'html';
-            app.BandTreeTitle.Text = {'<b>Faixas de frequência da tarefa selecionada</b>'; '<font style="color: gray; font-size: 10px;">Visualização das faixas e dos seus parâmetros de configuração</font>'};
+            app.BandTreeTitle.Text = {'<b>Faixas de frequência da tarefa selecionada</b>'; '<font style="font-size: 10px;">Visualização das faixas e dos seus parâmetros de configuração</font>'};
 
             % Create BandTreeLabel
             app.BandTreeLabel = uilabel(app.BandTreeGrid);
@@ -3098,11 +3098,11 @@ classdef winAddTask_exported < matlab.apps.AppBase
             % Create BandParametersTitle
             app.BandParametersTitle = uilabel(app.BandParametersGrid);
             app.BandParametersTitle.VerticalAlignment = 'top';
-            app.BandParametersTitle.FontColor = [0 0.4471 0.7412];
+            app.BandParametersTitle.FontColor = [0 0.1294 0.2392];
             app.BandParametersTitle.Layout.Row = 1;
             app.BandParametersTitle.Layout.Column = [1 3];
             app.BandParametersTitle.Interpreter = 'html';
-            app.BandParametersTitle.Text = {'<b>Parâmetros configuráveis da faixa selecionada</b>'; '<font style="color: gray; font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
+            app.BandParametersTitle.Text = {'<b>Parâmetros configuráveis da faixa selecionada</b>'; '<font style="font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
 
             % Create BandSamplesLabel
             app.BandSamplesLabel = uilabel(app.BandParametersGrid);

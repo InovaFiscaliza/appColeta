@@ -1118,18 +1118,18 @@ classdef winInstrument_exported < matlab.apps.AppBase
             app.TreeIcon.Layout.Row = 1;
             app.TreeIcon.Layout.Column = 1;
             app.TreeIcon.VerticalAlignment = 'top';
-            app.TreeIcon.ImageSource = 'circuit-board - blue.svg';
+            app.TreeIcon.ImageSource = 'circuit-board-blue.svg';
 
             % Create TreeTitle
             app.TreeTitle = uilabel(app.TreePanel);
             app.TreeTitle.VerticalAlignment = 'top';
             app.TreeTitle.WordWrap = 'on';
             app.TreeTitle.FontSize = 15;
-            app.TreeTitle.FontColor = [0 0.4471 0.7412];
+            app.TreeTitle.FontColor = [0 0.1294 0.2392];
             app.TreeTitle.Layout.Row = [1 2];
             app.TreeTitle.Layout.Column = [2 3];
             app.TreeTitle.Interpreter = 'html';
-            app.TreeTitle.Text = {'<b>Instrumentos</b>'; '<font style="color: gray; font-size: 11px;">Selecione um instrumento para visualizar seus detalhes e editar parâmetros (ou adicione um novo instrumento)</font>'};
+            app.TreeTitle.Text = {'<b>Instrumentos</b>'; '<font style="font-size: 11px;">Selecione um instrumento para visualizar seus detalhes e editar parâmetros (ou adicione um novo instrumento)</font>'};
 
             % Create Tree
             app.Tree = uitree(app.TreePanel);
@@ -1204,6 +1204,7 @@ classdef winInstrument_exported < matlab.apps.AppBase
 
             % Create InstrumentPanel1
             app.InstrumentPanel1 = uipanel(app.GridLayout);
+            app.InstrumentPanel1.AutoResizeChildren = 'off';
             app.InstrumentPanel1.Layout.Row = [4 7];
             app.InstrumentPanel1.Layout.Column = 5;
 
@@ -1217,11 +1218,11 @@ classdef winInstrument_exported < matlab.apps.AppBase
             % Create InstrumentTitle1
             app.InstrumentTitle1 = uilabel(app.InstrumentGrid1);
             app.InstrumentTitle1.VerticalAlignment = 'top';
-            app.InstrumentTitle1.FontColor = [0 0.451 0.7412];
+            app.InstrumentTitle1.FontColor = [0 0.1294 0.2392];
             app.InstrumentTitle1.Layout.Row = 1;
             app.InstrumentTitle1.Layout.Column = [1 2];
             app.InstrumentTitle1.Interpreter = 'html';
-            app.InstrumentTitle1.Text = {'<b>Instrumento selecionado</b>'; '<font style="color: gray; font-size: 10px;">Configurações gerais do instrumento</font>'};
+            app.InstrumentTitle1.Text = {'<b>Instrumento selecionado</b>'; '<font style="font-size: 10px;">Configurações gerais do instrumento</font>'};
 
             % Create StatusLabel
             app.StatusLabel = uilabel(app.InstrumentGrid1);
@@ -1455,6 +1456,7 @@ classdef winInstrument_exported < matlab.apps.AppBase
 
             % Create InstrumentPanel2
             app.InstrumentPanel2 = uipanel(app.GridLayout);
+            app.InstrumentPanel2.AutoResizeChildren = 'off';
             app.InstrumentPanel2.Layout.Row = [4 7];
             app.InstrumentPanel2.Layout.Column = [7 9];
 
@@ -1470,11 +1472,11 @@ classdef winInstrument_exported < matlab.apps.AppBase
             % Create InstrumentTitle2
             app.InstrumentTitle2 = uilabel(app.InstrumentGrid2);
             app.InstrumentTitle2.VerticalAlignment = 'top';
-            app.InstrumentTitle2.FontColor = [0 0.4471 0.7412];
+            app.InstrumentTitle2.FontColor = [0 0.1294 0.2392];
             app.InstrumentTitle2.Layout.Row = 1;
             app.InstrumentTitle2.Layout.Column = [1 2];
             app.InstrumentTitle2.Interpreter = 'html';
-            app.InstrumentTitle2.Text = {'<b>Especificação técnica</b>'; '<font style="color: gray; font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
+            app.InstrumentTitle2.Text = {'<b>Especificação técnica</b>'; '<font style="font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
 
             % Create ImageLabel
             app.ImageLabel = uilabel(app.InstrumentGrid2);

@@ -1200,18 +1200,18 @@ classdef winTaskList_exported < matlab.apps.AppBase
             app.TreeIcon.Layout.Row = 1;
             app.TreeIcon.Layout.Column = 1;
             app.TreeIcon.VerticalAlignment = 'top';
-            app.TreeIcon.ImageSource = 'server-process - blue.svg';
+            app.TreeIcon.ImageSource = 'server-process-blue.svg';
 
             % Create TreeTitle
             app.TreeTitle = uilabel(app.TreePanel);
             app.TreeTitle.VerticalAlignment = 'top';
             app.TreeTitle.WordWrap = 'on';
             app.TreeTitle.FontSize = 15;
-            app.TreeTitle.FontColor = [0 0.4471 0.7412];
+            app.TreeTitle.FontColor = [0 0.1294 0.2392];
             app.TreeTitle.Layout.Row = [1 2];
             app.TreeTitle.Layout.Column = [2 3];
             app.TreeTitle.Interpreter = 'html';
-            app.TreeTitle.Text = {'<b>Tarefas de monitoração</b>'; '<font style="color: gray; font-size: 11px;">Selecione uma tarefa para visualizar seus detalhes, editar parâmetros e gerenciar as faixas de frequência</font>'};
+            app.TreeTitle.Text = {'<b>Tarefas de monitoração</b>'; '<font style="font-size: 11px;">Selecione uma tarefa para visualizar seus detalhes, editar parâmetros e gerenciar as faixas de frequência</font>'};
 
             % Create Tree
             app.Tree = uitree(app.TreePanel);
@@ -1300,11 +1300,11 @@ classdef winTaskList_exported < matlab.apps.AppBase
             % Create TaskTitle
             app.TaskTitle = uilabel(app.TaskGrid);
             app.TaskTitle.VerticalAlignment = 'top';
-            app.TaskTitle.FontColor = [0 0.4471 0.7412];
+            app.TaskTitle.FontColor = [0 0.1294 0.2392];
             app.TaskTitle.Layout.Row = 1;
             app.TaskTitle.Layout.Column = [1 2];
             app.TaskTitle.Interpreter = 'html';
-            app.TaskTitle.Text = {'<b>Tarefa selecionada</b>'; '<font style="color: gray; font-size: 10px;">Configurações gerais da tarefa de monitoração</font>'};
+            app.TaskTitle.Text = {'<b>Tarefa selecionada</b>'; '<font style="font-size: 10px;">Configurações gerais da tarefa de monitoração</font>'};
 
             % Create NameLabel
             app.NameLabel = uilabel(app.TaskGrid);
@@ -1631,11 +1631,11 @@ classdef winTaskList_exported < matlab.apps.AppBase
             % Create BandTitle
             app.BandTitle = uilabel(app.BandGrid);
             app.BandTitle.VerticalAlignment = 'top';
-            app.BandTitle.FontColor = [0 0.4471 0.7412];
+            app.BandTitle.FontColor = [0 0.1294 0.2392];
             app.BandTitle.Layout.Row = 1;
             app.BandTitle.Layout.Column = [1 5];
             app.BandTitle.Interpreter = 'html';
-            app.BandTitle.Text = {'<b>Faixa de frequência selecionada</b>'; '<font style="color: gray; font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
+            app.BandTitle.Text = {'<b>Faixa de frequência selecionada</b>'; '<font style="font-size: 10px;">Parâmetros técnicos de aquisição e detecção</font>'};
 
             % Create StatusLabel
             app.StatusLabel = uilabel(app.BandGrid);
