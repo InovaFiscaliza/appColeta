@@ -3023,6 +3023,7 @@ classdef winAddTask_exported < matlab.apps.AppBase
 
             % Create BandTreePanel
             app.BandTreePanel = uipanel(app.GridLayout);
+            app.BandTreePanel.AutoResizeChildren = 'off';
             app.BandTreePanel.Layout.Row = [4 7];
             app.BandTreePanel.Layout.Column = 6;
 
