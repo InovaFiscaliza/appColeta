@@ -137,6 +137,12 @@ classdef Receiver < handle
                     msgError = ME.message;
                     return
                 end
+
+                if model.TSMWServerManager.isLocalEndpoint(ip)
+                    [idx, msgError] = connectLocalTSMW(obj, receiver, definition, ip, port, ...
+                        timeout, localhostPublicIP, localhostLocalIP, idx);
+                    return
+                end
             end
 
             if ~isempty(idx)
@@ -590,7 +596,7 @@ classdef Receiver < handle
             end
 
             [ip, port] = missingParameters(obj, receiverConfig.Parameters);
-            model.TSMWServerManager.restartManaged(obj.EtherDLLPath, ip, port)
+            %model.TSMWServerManager.restartManaged(obj.EtherDLLPath, ip, port)
         end
 
         %-----------------------------------------------------------------%
@@ -644,6 +650,135 @@ classdef Receiver < handle
             definition = [];
             if ~isempty(idx)
                 definition = obj.Config.Definition{idx(1)};
+            end
+        end
+    end
+
+
+    methods (Access = private)
+        %-----------------------------------------------------------------%
+        function [idx, msgError] = connectLocalTSMW(obj, receiver, definition, ip, port, ...
+                timeout, localhostPublicIP, localhostLocalIP, idx)
+            % A porta pode abrir antes de o EtherDLL estar pronto para responder
+            % ao IDN. Usa a identificação real como sondagem de prontidão.
+            startupTimeout = 6;
+            retryInterval = 0.25;
+            startupTic = tic;
+            socketTag = sprintf('%s:%d', ip, port);
+            lastError = 'O EtherDLL ainda não respondeu à identificação do TSMW.';
+            receiverHandle = [];
+            useExistingHandle = ~isempty(idx);
+
+            if useExistingHandle
+                try
+                    receiverHandle = obj.Table.Handle{idx};
+                    if isempty(receiverHandle) || ~isvalid(receiverHandle)
+                        obj.Table(idx, :) = [];
+                        idx = [];
+                        useExistingHandle = false;
+                    end
+                catch
+                    if idx <= height(obj.Table)
+                        obj.Table(idx, :) = [];
+                    end
+                    idx = [];
+                    useExistingHandle = false;
+                    receiverHandle = [];
+                end
+            end
+
+            while toc(startupTic) < startupTimeout
+                try
+                    if useExistingHandle
+                        receiverHandle = obj.Table.Handle{idx};
+                        transportHandle = struct(struct(receiverHandle).TCPCustomClient).Transport;
+                        if ~transportHandle.Connected
+                            transportHandle.connect
+                        end
+                    else
+                        receiverHandle = tcpclient(ip, port, ...
+                            'ConnectTimeout', 1);
+                        configureTerminator(receiverHandle, definition.connection.terminator)
+                    end
+
+                    receiverHandle.Timeout = timeout;
+                    idn = identify(model.ReceiverDriver.create(definition, receiverHandle));
+
+                    if ~contains(idn, receiver.Tag, 'IgnoreCase', true)
+                        lastError = sprintf('O instrumento identificado (%s) difere do configurado (%s).', ...
+                            idn, receiver.Tag);
+                        if useExistingHandle
+                            obj.Table.Status(idx) = "Disconnected";
+                        else
+                            deleteHandle(receiverHandle)
+                        end
+                        idx = [];
+                        msgError = lastError;
+                        return
+                    end
+
+                    if useExistingHandle
+                        obj.Table.Status(idx) = "Connected";
+                    else
+                        clientIP = '';
+                        if ~isempty(localhostPublicIP)
+                            clientIP = localhostPublicIP;
+                        elseif ~isempty(localhostLocalIP)
+                            clientIP = localhostLocalIP;
+                        elseif ~strcmp(ip, '127.0.0.1')
+                            [~, clientIP] = ipsFind(obj, ip);
+                        end
+
+                        receiverHandle.UserData = struct( ...
+                            'IDN', idn, ...
+                            'ClientIP', clientIP, ...
+                            'SyncMode', '', ...
+                            'Config', receiver, ...
+                            'Definition', definition);
+                        idx = height(obj.Table) + 1;
+                        obj.Table{idx, :} = {"Receiver", socketTag, receiverHandle, "Connected"};
+                    end
+
+                    msgError = '';
+                    return
+
+                catch ME
+                    lastError = ME.message;
+                    if useExistingHandle
+                        deleteHandle(receiverHandle)
+                        if idx <= height(obj.Table)
+                            obj.Table(idx, :) = [];
+                        end
+                        idx = [];
+                        useExistingHandle = false;
+                        receiverHandle = [];
+                    else
+                        deleteHandle(receiverHandle)
+                        receiverHandle = [];
+                    end
+                end
+
+                remainingTime = startupTimeout - toc(startupTic);
+                if remainingTime > 0
+                    pause(min(retryInterval, remainingTime))
+                end
+            end
+
+            if useExistingHandle && idx <= height(obj.Table)
+                obj.Table.Status(idx) = "Disconnected";
+            end
+            idx = [];
+            msgError = sprintf([ ...
+                'O EtherDLL não respondeu a uma identificação válida do TSMW em %.1f s. ' ...
+                'Última falha: %s'], startupTimeout, lastError);
+
+            function deleteHandle(handle)
+                try
+                    if ~isempty(handle) && isvalid(handle)
+                        delete(handle)
+                    end
+                catch
+                end
             end
         end
     end

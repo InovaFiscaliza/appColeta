@@ -1,5 +1,5 @@
 {
-    "version": 0.18,
+    "version": 0.19,
     "operationMode": {
         "Debug": false,
         "Dock": true,
@@ -10,7 +10,7 @@
         }
     },
     "etherDLL": {
-        "executablePath": "C:\\Users\\mlnunes\\Documents\\EtherDLL\\src\\Release\\etherdll.exe"
+        "executablePath": "C:\\Lite\\EtherDLL\\src\\Release\\etherdll.exe"
     },
     "computerName": {
         "deskopApp": "",

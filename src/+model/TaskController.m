@@ -355,8 +355,8 @@ classdef TaskController < handle
                                             isLocalEtherDLL = obj.App.receiverObj.isLocalEtherDLL(receiverConfig);
 
                                             if isLocalEtherDLL
-                                                obj.App.receiverObj.restartEtherDLL(receiverConfig);
-                                                recoveryMessage = 'EtherDLL reiniciado após falha contínua de comunicação.';
+                                                recoveryMessage = ['EtherDLL local não reiniciado; ' ...
+                                                    'tentando reconectar.'];
                                             else
                                                 recoveryMessage = ['EtherDLL remoto não reiniciado localmente; ' ...
                                                     'tentando reconectar.'];
@@ -388,7 +388,7 @@ classdef TaskController < handle
                                             if ~isempty(msgError)
                                                 if isLocalEtherDLL
                                                     reconnectMessage = sprintf( ...
-                                                        'EtherDLL reiniciado, mas a reconexão falhou: %s', msgError);
+                                                        'EtherDLL local não reiniciado; a reconexão falhou: %s', msgError);
                                                 else
                                                     reconnectMessage = sprintf( ...
                                                         'A reconexão ao EtherDLL remoto falhou: %s', msgError);
@@ -398,6 +398,8 @@ classdef TaskController < handle
                                                     'timestamp', char(datetime('now')), ...
                                                     'message', reconnectMessage ...
                                                 );
+                                                updateTaskStatus(obj, taskIdx, 'error');
+                                                break
                                             end
 
                                         catch restartError
@@ -672,6 +674,7 @@ classdef TaskController < handle
                         isRemoteTSMW = isfield(receiverConfig, 'Tag') && ...
                             strcmpi(receiverConfig.Tag, 'TSMW') && ...
                             ~obj.App.receiverObj.isLocalEtherDLL(receiverConfig);
+
                         isPreconnectedStart = isfinite(obj.PreconnectedStartTaskIdx) && ...
                             obj.PreconnectedStartTaskIdx == taskIdx;
 

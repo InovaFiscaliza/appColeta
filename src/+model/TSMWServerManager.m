@@ -46,37 +46,33 @@ classdef TSMWServerManager
                     'Executável do EtherDLL não encontrado: "%s".', executablePath)
             end
 
-            % Consulta o estado da porta sem abrir um socket cliente. O EtherDLL
-            % aceita um cliente por vez: LISTENING permite uma nova conexão;
-            % ESTABLISHED só é considerado pronto se o Receiver já possui o handle.
+            startupTic = tic;
+            warmupPeriod = 5;
             [isListening, isEstablished] = model.TSMWServerManager.tcpPortState(port);
-            if isListening || (allowEstablished && isEstablished)
+            [processRunning, ~] = model.TSMWServerManager.findProcessIds();
+
+            % Se o Receiver já possui um socket estabelecido, não se inicia outro
+            % processo mesmo que tasklist não consiga enumerá-lo.
+            if isEstablished && allowEstablished && ~processRunning
                 return
             end
-            if isEstablished
+            if isEstablished && ~allowEstablished
                 error('ReceiverLib:EtherDLLClientBusy', ...
                     'O EtherDLL já está conectado a outro cliente em %s:%d.', host, port)
             end
 
-            [processRunning, processIds] = model.TSMWServerManager.findProcessIds();
-
-            if processRunning
-                managed = model.TSMWServerManager.managedProcessState('get');
-
-                if isfinite(managed.processId) && ...
-                        ismember(managed.processId, processIds) && ...
-                        strcmpi(managed.executablePath, executablePath)
-                    % O processo existe, mas não mantém a porta em escuta.
-                    % Reinicia apenas o PID que esta instância iniciou.
-                    model.TSMWServerManager.restartManaged(executablePath, host, port, startupTimeout)
-                    return
-                end
+            if isListening && ~processRunning
+                error('ReceiverLib:EtherDLLPortOccupied', ...
+                    'A porta %d está em escuta, mas nenhum processo etherdll.exe foi encontrado.', port)
             end
 
             startedByManager = false;
             processObserved = false;
 
+            % Se já existe qualquer etherdll.exe, não inicia nem reinicia
+            % outro processo; apenas aguarda o endpoint configurado.
             if ~processRunning
+                model.TSMWServerManager.processWarmupElapsed(NaN);
                 workingDirectory = fileparts(executablePath);
                 command = sprintf('start "" /B /D "%s" "%s"', workingDirectory, executablePath);
                 [status, commandOutput] = system(command);
@@ -89,7 +85,6 @@ classdef TSMWServerManager
                 startedByManager = true;
             end
 
-            startupTic = tic;
             while toc(startupTic) < startupTimeout
                 [processRunning, processIds] = model.TSMWServerManager.findProcessIds();
 
@@ -98,18 +93,38 @@ classdef TSMWServerManager
                     model.TSMWServerManager.managedProcessState('set', processIds(1), executablePath);
                 end
 
+                if processRunning
+                    warmupElapsed = model.TSMWServerManager.processWarmupElapsed(processIds(1));
+                else
+                    warmupElapsed = 0;
+                    model.TSMWServerManager.processWarmupElapsed(NaN);
+                end
+
                 [isListening, isEstablished] = model.TSMWServerManager.tcpPortState(port);
-                if isListening || (allowEstablished && isEstablished)
+                if (isListening || (allowEstablished && isEstablished)) && ...
+                        warmupElapsed >= warmupPeriod
                     return
                 end
-                if isEstablished
+                if isEstablished && ~allowEstablished
                     error('ReceiverLib:EtherDLLClientBusy', ...
                         'O EtherDLL já está conectado a outro cliente em %s:%d.', host, port)
+                end
+
+                if isListening && ~processRunning
+                    error('ReceiverLib:EtherDLLPortOccupied', ...
+                        'A porta %d está em escuta, mas nenhum processo etherdll.exe foi encontrado.', port)
                 end
 
                 if ~processRunning && (~startedByManager || processObserved)
                     error('ReceiverLib:EtherDLLExited', ...
                         'O processo etherdll.exe encerrou antes de disponibilizar o endpoint TCP.')
+                end
+
+                if toc(startupTic) >= startupTimeout && ...
+                        ~isListening && ~(allowEstablished && isEstablished)
+                    error('ReceiverLib:EtherDLLStartupTimeout', ...
+                        'O EtherDLL não disponibilizou %s:%d em até %.1f segundos.', ...
+                        host, port, startupTimeout)
                 end
 
                 pause(0.1)
@@ -188,6 +203,30 @@ classdef TSMWServerManager
 
 
     methods (Static, Access = private)
+        %-----------------------------------------------------------------%
+        function elapsed = processWarmupElapsed(processId)
+            persistent observedProcessId observedAt
+
+            if isempty(observedProcessId)
+                observedProcessId = NaN;
+                observedAt = [];
+            end
+
+            if isempty(processId) || ~isfinite(processId)
+                observedProcessId = NaN;
+                observedAt = [];
+                elapsed = 0;
+                return
+            end
+
+            if isempty(observedAt) || observedProcessId ~= processId
+                observedProcessId = processId;
+                observedAt = tic;
+            end
+
+            elapsed = toc(observedAt);
+        end
+
         %-----------------------------------------------------------------%
         function state = managedProcessState(action, processId, executablePath)
             persistent managedProcessId managedExecutablePath
